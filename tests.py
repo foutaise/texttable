@@ -28,6 +28,15 @@ def test_add_rows_header_only_iterator():
     rows = [["Name", "Age"]]
     assert Texttable().add_rows(iter(rows)).draw() == Texttable().add_rows(rows).draw()
 
+
+@pytest.mark.parametrize('rows', [[], (), iter([]), (row for row in [])])
+def test_add_rows_empty(rows):
+    table = Texttable()
+    assert table.add_rows(rows) is table
+    table.add_rows([["Name"], ["Alice"]])
+    expected = Texttable().add_rows([["Name"], ["Alice"]])
+    assert table.draw() == expected.draw()
+
 def test_change_chars_after_draw():
     rows = [["Header"], ["first"], ["second"]]
     table = Texttable().add_rows(rows)
