@@ -3,7 +3,7 @@
 import re
 import sys
 from textwrap import dedent
-from texttable import Texttable
+from texttable import Texttable, ArraySizeError
 import pytest
 
 if sys.version >= '3':
@@ -58,6 +58,27 @@ def test_change_header_after_draw():
     table.draw()
     table.header(["A longer header"])
     assert table.draw() == Texttable().add_rows([["A longer header"], ["a"]]).draw()
+
+@pytest.mark.parametrize('draw_first', [True, False])
+def test_reset_then_more_columns(draw_first):
+    table = Texttable().add_rows([["a", "b"], [1, 2]])
+    if draw_first:
+        table.draw()
+    table.reset()
+    rows = [["x", "y", "z"], [1, 2, 3]]
+    table.add_rows(rows)
+    assert table.draw() == Texttable().add_rows(rows).draw()
+
+@pytest.mark.parametrize('setter', ['set_cols_align', 'set_cols_width'])
+def test_reset_then_more_columns_than_a_user_setting(setter):
+    table = Texttable()
+    getattr(table, setter)(["r", "c"] if setter == 'set_cols_align' else [5, 5])
+    table.add_rows([["a", "b"], [1, 2]])
+    table.draw()
+    table.reset()
+    table.add_rows([["x", "y", "z"], [1, 2, 3]])
+    with pytest.raises(ArraySizeError):
+        table.draw()
 
 @pytest.mark.parametrize('widths', [(0, 12), (12, 0)])
 def test_change_max_width_after_draw(widths):

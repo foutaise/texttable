@@ -210,6 +210,13 @@ class Texttable:
         - reset rows and header
         """
 
+        # forget column defaults that were filled in for the previous row
+        # size, so they are computed again for the next rows
+        row_size = getattr(self, "_row_size", None) or 0
+        for attr, default in (("_dtype", "a"), ("_header_align", "c"),
+                              ("_align", "l"), ("_valign", "t")):
+            if getattr(self, attr, None) == [default] * row_size:
+                delattr(self, attr)
         self._row_size = None
         self._header = []
         self._rows = []
@@ -424,6 +431,12 @@ class Texttable:
         self._hline_string = None
 
         self._check_align()
+        # a column setting shorter than the rows would silently drop columns
+        for array in (self._width, self._header_align, self._align,
+                      self._valign):
+            if len(array) < self._row_size:
+                raise ArraySizeError("array should contain %d elements"
+                    % self._row_size)
         out = ""
         if self._has_border():
             out += self._hline()
