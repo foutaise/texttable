@@ -273,6 +273,23 @@ def test_combining_char2():
     ''')
 
 
+def test_tab_after_wide_chars():
+    table = Texttable()
+    table.add_rows([
+        ["a", "b"],
+        ["x\ty", u"诶诶\tz"],
+        ["1", u"诶\tq"],
+    ])
+    assert clean(table.draw()) == u_dedent('''\
+        +-----------+-----------+
+        |     a     |     b     |
+        +===========+===========+
+        | x       y | 诶诶    z |
+        +-----------+-----------+
+        | 1         | 诶      q |
+        +-----------+-----------+
+    ''')
+
 def test_user_dtype():
     table = Texttable()
 
