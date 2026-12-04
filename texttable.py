@@ -156,6 +156,25 @@ def obj2unicode(obj):
         return unicode_type(obj)
 
 
+def expand_tabs(line, tabsize=8):
+    """Expand tabs to spaces, placing tab stops by display width
+
+    str.expandtabs() counts code points, which puts tab stops in the wrong
+    place after wide or combining characters.
+    """
+    out = []
+    column = 0
+    for c in obj2unicode(line):
+        if c == '\t':
+            spaces = tabsize - column % tabsize
+            out.append(' ' * spaces)
+            column += spaces
+        else:
+            out.append(c)
+            column += uchar_width(c)
+    return ''.join(out)
+
+
 def len(iterable):
     """Redefining len here so it will be able to work with non-ASCII characters
     """
@@ -614,17 +633,7 @@ class Texttable:
         cell, such like newlines and tabs
         """
 
-        cell_lines = cell.split('\n')
-        maxi = 0
-        for line in cell_lines:
-            length = 0
-            parts = line.split('\t')
-            for part, i in zip(parts, list(range(1, len(parts) + 1))):
-                length = length + len(part)
-                if i < len(parts):
-                    length = (length//8 + 1) * 8
-            maxi = max(maxi, length)
-        return maxi
+        return max([len(expand_tabs(line)) for line in cell.split('\n')])
 
     def _compute_cols_width(self):
         """Return an array with the width of each column
@@ -716,6 +725,7 @@ class Texttable:
         for cell, width in zip(line, self._width):
             array = []
             for c in cell.split('\n'):
+                c = expand_tabs(c)
                 if c.strip() == "":
                     array.append("")
                 else:
