@@ -1,5 +1,9 @@
 # Version History
 
+v1.7.5 (2026-12-07)
+* Improve reset() method, to allow different column count on next usage (https://github.com/foutaise/texttable/pull/99)
+* Fix add_rows crash on empty input (https://github.com/foutaise/texttable/pull/98)
+
 v1.7.4 (2026-11-27)
 * Fall back to text for NaN, inf and huge ints in numeric columns (https://github.com/foutaise/texttable/pull/97)
 
