@@ -28,7 +28,6 @@ def test_add_rows_header_only_iterator():
     rows = [["Name", "Age"]]
     assert Texttable().add_rows(iter(rows)).draw() == Texttable().add_rows(rows).draw()
 
-
 @pytest.mark.parametrize('rows', [[], (), iter([]), (row for row in [])])
 def test_add_rows_empty(rows):
     table = Texttable()
@@ -446,3 +445,13 @@ def test_float_dtype_huge_integers(dtype, value):
     table = Texttable(max_width=0).set_deco(0).set_cols_dtype([dtype])
     table.add_row([value])
     assert table.draw() == str(value)
+
+@pytest.mark.parametrize('draw_first', [True, False])
+def test_reset_then_more_columns(draw_first):
+    table = Texttable().add_rows([["a", "b"], [1, 2]])
+    if draw_first:
+        table.draw()
+    table.reset()
+    rows = [["x", "y", "z"], [1, 2, 3]]
+    table.add_rows(rows)
+    assert table.draw() == Texttable().add_rows(rows).draw()

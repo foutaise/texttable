@@ -208,11 +208,18 @@ class Texttable:
         """Reset the instance
 
         - reset rows and header
+        - reset alignment settings
+        - reset cols datatypes
+        - reset explicit width
         """
 
         self._row_size = None
         self._header = []
         self._rows = []
+        for attr in ["_header_align", "_align", "_valign",
+                     "_dtype", "_width_explicit"]:
+            if hasattr(self, attr):
+                delattr(self, attr)
         return self
 
     def set_max_width(self, max_width):
