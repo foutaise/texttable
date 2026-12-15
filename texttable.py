@@ -91,6 +91,7 @@ frinkelpi:
     - preserve empty lines
 """
 
+import re
 import sys
 import unicodedata
 
@@ -101,11 +102,15 @@ import unicodedata
 try:
     import cjkwrap
     def textwrapper(txt, width):
+        if "\x1b" in txt:
+            return _wrap_ansi(txt, width)
         return cjkwrap.wrap(txt, width)
 except ImportError:
     try:
         import textwrap
         def textwrapper(txt, width):
+            if "\x1b" in txt:
+                return _wrap_ansi(txt, width)
             return textwrap.wrap(txt, width)
     except ImportError:
         sys.stderr.write("Can't import textwrap module!\n")
@@ -130,6 +135,98 @@ except ImportError:
             return 0
         else:
             return 1
+
+
+# ANSI escape sequences (CSI, OSC and other ESC sequences) occupy no
+# rendering width and must never be split when wrapping a cell.
+_ANSI_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])"
+)
+
+
+def _strip_ansi(txt):
+    return _ANSI_RE.sub("", txt)
+
+
+def _wrap_ansi(txt, width):
+    """Wrap *txt* to *width* visible columns, keeping escape sequences intact."""
+    if width <= 0:
+        return [txt]
+    # Split into words; escape sequences stay attached to the word they
+    # appear in and contribute no width.
+    words = []
+    current = ""
+    current_width = 0
+    pos = 0
+    for match in _ANSI_RE.finditer(txt):
+        for char in txt[pos:match.start()]:
+            if char == " ":
+                if current:
+                    words.append((current, current_width))
+                    current, current_width = "", 0
+            else:
+                current += char
+                current_width += uchar_width(char)
+        current += match.group(0)
+        pos = match.end()
+    for char in txt[pos:]:
+        if char == " ":
+            if current:
+                words.append((current, current_width))
+                current, current_width = "", 0
+        else:
+            current += char
+            current_width += uchar_width(char)
+    if current:
+        words.append((current, current_width))
+    if not words:
+        return [""]
+
+    lines = []
+    line = ""
+    line_width = 0
+    for word, word_width in words:
+        # Break words that are longer than a whole line by visible width.
+        while word_width > width:
+            if line:
+                lines.append(line)
+                line, line_width = "", 0
+            # Tokenize into escape sequences (zero width) and characters.
+            units = []
+            pos = 0
+            for match in _ANSI_RE.finditer(word):
+                units.extend(word[pos:match.start()])
+                units.append(match.group(0))
+                pos = match.end()
+            units.extend(word[pos:])
+            chunk = ""
+            chunk_width = 0
+            consumed = 0
+            for unit in units:
+                unit_width = 0 if unit.startswith("\x1b") else uchar_width(unit)
+                if chunk_width + unit_width > width:
+                    break
+                chunk += unit
+                chunk_width += unit_width
+                consumed += unit.__len__()  # len() here measures visible width
+            if not chunk:
+                chunk = units[0]
+                consumed = chunk.__len__()
+            lines.append(chunk)
+            word = word[consumed:]
+            word_width = sum(uchar_width(c) for c in _strip_ansi(word))
+        if not line:
+            line, line_width = word, word_width
+        elif line_width + 1 + word_width <= width:
+            line += " " + word
+            line_width += 1 + word_width
+        else:
+            lines.append(line)
+            line, line_width = word, word_width
+    if line or not lines:
+        lines.append(line)
+    return lines
+
 
 from functools import reduce
 
@@ -160,7 +257,7 @@ def len(iterable):
     """Redefining len here so it will be able to work with non-ASCII characters
     """
     if isinstance(iterable, bytes_type) or isinstance(iterable, unicode_type):
-        return sum([uchar_width(c) for c in obj2unicode(iterable)])
+        return sum([uchar_width(c) for c in _strip_ansi(obj2unicode(iterable))])
     else:
         return iterable.__len__()
 

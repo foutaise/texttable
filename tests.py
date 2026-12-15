@@ -455,3 +455,28 @@ def test_reset_then_more_columns(draw_first):
     rows = [["x", "y", "z"], [1, 2, 3]]
     table.add_rows(rows)
     assert table.draw() == Texttable().add_rows(rows).draw()
+
+
+def test_ansi_escape_sequences_do_not_affect_width():
+    table = Texttable()
+    table.add_rows([["a"], ["\x1b[31mred\x1b[0m"], ["longer"]])
+    assert table.draw() == (
+        "+--------+\n"
+        "|   a    |\n"
+        "+========+\n"
+        "| \x1b[31mred\x1b[0m    |\n"
+        "+--------+\n"
+        "| longer |\n"
+        "+--------+"
+    )
+
+
+def test_ansi_escape_sequences_are_not_split_when_wrapping():
+    table = Texttable(max_width=12)
+    table.add_rows([["h"], ["\x1b[31mhello world foo\x1b[0m"]])
+    drawn = table.draw()
+    assert "\x1b[31mhello" in drawn
+    assert "foo\x1b[0m" in drawn
+    # No line contains a partial escape sequence.
+    for line in drawn.splitlines():
+        assert line.count("\x1b[") == line.count("m") or "\x1b" not in line
