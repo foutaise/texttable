@@ -342,7 +342,6 @@ class Texttable:
                 [10, 20, 5]
         """
 
-        self._check_row_size(array)
         try:
             array = list(map(int, array))
             if reduce(min, array) <= 0:
@@ -350,6 +349,7 @@ class Texttable:
         except ValueError:
             sys.stderr.write("Wrong argument in column width specification\n")
             raise
+        self._check_row_size(array)
         self._width_explicit = array
         return self
 
