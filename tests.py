@@ -148,7 +148,6 @@ def test_invalid_widths_do_not_set_column_count(widths):
     table.set_cols_width([5]).add_row(["value"])
     assert table.draw() == Texttable().set_cols_width([5]).add_row(["value"]).draw()
 
-
 def test_set_cols_width():
     table = Texttable()
     table.set_deco(Texttable.HEADER)

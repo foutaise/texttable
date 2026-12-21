@@ -1,5 +1,8 @@
 # Version History
 
+v1.7.6 (2026-12-21)
+* Avoid setting the column count when width validation fails (https://github.com/foutaise/texttable/pull/102)
+
 v1.7.5 (2026-12-07)
 * Improve reset() method, to allow different column count on next usage (https://github.com/foutaise/texttable/pull/99)
 * Fix add_rows crash on empty input (https://github.com/foutaise/texttable/pull/98)
