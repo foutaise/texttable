@@ -140,6 +140,15 @@ def test_texttable_header():
         opqrstu    0.023   5.000e+78    92   1.280e+22
     ''')
 
+@pytest.mark.parametrize('widths', [[0, 5], ['bad', 5]])
+def test_invalid_widths_do_not_set_column_count(widths):
+    table = Texttable()
+    with pytest.raises(ValueError):
+        table.set_cols_width(widths)
+    table.set_cols_width([5]).add_row(["value"])
+    assert table.draw() == Texttable().set_cols_width([5]).add_row(["value"]).draw()
+
+
 def test_set_cols_width():
     table = Texttable()
     table.set_deco(Texttable.HEADER)
