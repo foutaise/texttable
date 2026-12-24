@@ -728,6 +728,10 @@ class Texttable:
             for c in cell.split('\n'):
                 if c.strip() == "":
                     array.append("")
+                elif len(c) <= width and not set(c) & set("\t\r\x0b\x0c"):
+                    # the wrappers count code points, so they would wrap text
+                    # with combining characters that already fits
+                    array.append(c.rstrip())
                 else:
                     array.extend(textwrapper(c, width))
             line_wrapped.append(array)

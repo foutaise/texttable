@@ -2,6 +2,7 @@
 
 import re
 import sys
+import unicodedata
 from textwrap import dedent
 from texttable import Texttable
 import pytest
@@ -463,3 +464,9 @@ def test_reset_then_more_columns(draw_first):
     rows = [["x", "y", "z"], [1, 2, 3]]
     table.add_rows(rows)
     assert table.draw() == Texttable().add_rows(rows).draw()
+
+def test_combining_chars_that_fit_are_not_wrapped():
+    text = unicodedata.normalize('NFD', u'\xe9\xe9\xe9')
+    table = Texttable()
+    table.add_rows([['ab'], [text]])
+    assert u'| %s |' % text in table.draw()
