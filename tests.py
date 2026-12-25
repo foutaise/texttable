@@ -2,6 +2,7 @@
 
 import re
 import sys
+from decimal import Decimal
 from textwrap import dedent
 from texttable import Texttable
 import pytest
@@ -428,6 +429,10 @@ def test_bool():
     (sys.maxsize, str(sys.maxsize)),
     (-sys.maxsize, str(-sys.maxsize)),
     (89.6, '90'),
+    (Decimal('9007199254740993'), '9007199254740993'),
+    (Decimal('-9007199254740993.00'), '-9007199254740993'),
+    (Decimal('89.6'), '90'),
+    (Decimal('NaN'), 'NaN'),
 ])
 
 def test_integer_dtype_conversion(value, expected):
@@ -441,6 +446,8 @@ def test_integer_dtype_conversion(value, expected):
     (float('nan'), 'nan'),
     ('nan', 'nan'),
     ('1e400', '1e400'),
+    (Decimal('1E+400'), '1E+400'),
+    (Decimal('Infinity'), 'Infinity'),
 ])
 def test_integer_dtype_non_finite_values(value, expected):
     table = Texttable(max_width=0).set_deco(0).set_cols_dtype(['i'])

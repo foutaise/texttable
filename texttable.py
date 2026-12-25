@@ -469,12 +469,20 @@ class Texttable:
         if isinstance(x, (unicode_type, bytes_type)):
             try:
                 return str(int(x))
-            except ValueError:
+            except (ValueError, OverflowError):
                 pass
         try:
-            return str(int(round(cls._to_float(x))))
+            n = int(round(cls._to_float(x)))
         except (ValueError, OverflowError):
             raise FallbackToText()
+        if not isinstance(x, (unicode_type, bytes_type)):
+            try:
+                i = int(x)
+                if i == x:
+                    return str(i)
+            except (TypeError, ValueError, OverflowError):
+                pass
+        return str(n)
 
     @classmethod
     def _fmt_float(cls, x, **kw):
