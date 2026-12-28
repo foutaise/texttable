@@ -472,7 +472,10 @@ class Texttable:
             except ValueError:
                 pass
         try:
-            return str(int(round(cls._to_float(x))))
+            n = str(int(round(cls._to_float(x))))
+            if hasattr(x, '__int__') and int(x) == x:
+                return str(int(x))
+            return str(n)
         except (ValueError, OverflowError):
             raise FallbackToText()
 
