@@ -1,5 +1,8 @@
 # Version History
 
+v1.7.7 (2026-12-28)
+* Keep Decimal values exact in integer columns (https://github.com/foutaise/texttable/pull/104)
+
 v1.7.6 (2026-12-21)
 * Avoid setting the column count when width validation fails (https://github.com/foutaise/texttable/pull/102)
 

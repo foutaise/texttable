@@ -12,11 +12,11 @@ with open("README.md") as f:
 
 setup(
     name="texttable",
-    version="1.7.6",
+    version="1.7.7",
     author="Gerome Fournier",
     author_email="jef@foutaise.org",
     url="https://github.com/foutaise/texttable/",
-    download_url="https://github.com/foutaise/texttable/archive/v1.7.6.tar.gz",
+    download_url="https://github.com/foutaise/texttable/archive/v1.7.7.tar.gz",
     license="MIT",
     py_modules=["texttable"],
     description=DESCRIPTION,
