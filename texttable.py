@@ -475,6 +475,9 @@ class Texttable:
             n = str(int(round(cls._to_float(x))))
             if hasattr(x, '__int__') and int(x) == x:
                 return str(int(x))
+            if hasattr(x, '__round__'):
+                # a float can't hold all the digits of a Decimal or Fraction
+                return str(int(round(x)))
             return str(n)
         except (ValueError, OverflowError):
             raise FallbackToText()

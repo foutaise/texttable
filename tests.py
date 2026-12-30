@@ -3,6 +3,7 @@
 import re
 import sys
 from decimal import Decimal
+from fractions import Fraction
 from textwrap import dedent
 from texttable import Texttable
 import pytest
@@ -432,10 +433,22 @@ def test_bool():
     (Decimal('9007199254740993'), '9007199254740993'),
     (Decimal('-9007199254740993.00'), '-9007199254740993'),
     (Decimal('89.6'), '90'),
+    (Decimal('2.5'), str(int(round(2.5)))),
     (Decimal('NaN'), 'NaN'),
 ])
 
 def test_integer_dtype_conversion(value, expected):
+    table = Texttable(max_width=0).set_deco(0).set_cols_dtype(['i'])
+    table.add_row([value])
+    assert table.draw() == expected
+
+@pytest.mark.skipif(sys.version_info < (3,), reason="round() returns a float")
+@pytest.mark.parametrize('value, expected', [
+    (Decimal('12345678901234567891.4'), '12345678901234567891'),
+    (Decimal('-9007199254740993.6'), '-9007199254740994'),
+    (Fraction(27021597764222980, 3), '9007199254740993'),
+])
+def test_integer_dtype_rounds_exactly(value, expected):
     table = Texttable(max_width=0).set_deco(0).set_cols_dtype(['i'])
     table.add_row([value])
     assert table.draw() == expected
