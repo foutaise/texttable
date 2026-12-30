@@ -1,5 +1,8 @@
 # Version History
 
+v1.7.8 (2026-12-30)
+* Round Decimal and Fraction values exactly in integer columns (https://github.com/foutaise/texttable/pull/105)
+
 v1.7.7 (2026-12-28)
 * Keep Decimal values exact in integer columns (https://github.com/foutaise/texttable/pull/104)
 
