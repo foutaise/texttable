@@ -520,6 +520,11 @@ class Texttable:
     def _fmt_auto(cls, x, **kw):
         """auto formatting class-method."""
         f = cls._to_float(x)
+        if isinstance(x, (unicode_type, bytes_type)):
+            # names such as "2023_01" or "Infinity" and texts such as "12e4567"
+            # can be converted by float(), but would then show something else
+            if '_' in obj2unicode(x) or abs(f) == float('inf'):
+                return cls._fmt_text(x)
         if abs(f) > 1e8:
             fn = cls._fmt_exp
         elif f != f:  # NaN
