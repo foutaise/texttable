@@ -453,6 +453,26 @@ def test_integer_dtype_rounds_exactly(value, expected):
     table.add_row([value])
     assert table.draw() == expected
 
+@pytest.mark.parametrize('dtype, value, precision, expected', [
+    ('f', 9007199254740993, 3, '9007199254740993.000'),
+    ('f', -9007199254740993, 0, '-9007199254740993'),
+    ('f', Decimal('12345678901234567.89'), 2, '12345678901234567.89'),
+    ('f', Decimal('2.675'), 2, '2.68'),
+    ('a', Decimal('2.675'), 2, '2.68'),
+    ('a', Decimal('-1.115'), 2, '-1.12'),
+    ('f', Decimal('1E+3'), 1, '1000.0'),
+    ('f', True, 1, '1.0'),
+    ('f', 2.675, 2, '2.67'),
+    ('f', '2.675', 2, '2.67'),
+    ('f', Decimal('NaN'), 2, 'nan'),
+    ('f', Decimal('-Infinity'), 2, '-inf'),
+    ('f', Decimal('1E+400'), 2, 'inf'),
+])
+def test_float_formatting_keeps_exact_values(dtype, value, precision, expected):
+    table = Texttable(max_width=0).set_deco(0).set_cols_dtype([dtype])
+    table.set_precision(precision).add_row([value])
+    assert table.draw() == expected
+
 @pytest.mark.parametrize('value, expected', [
     (float('inf'), 'inf'),
     (float('-inf'), '-inf'),

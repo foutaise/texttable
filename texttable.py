@@ -93,6 +93,8 @@ frinkelpi:
 
 import sys
 import unicodedata
+from decimal import Decimal
+from numbers import Integral
 
 # define a text wrapping function to wrap some text
 # to a specific width:
@@ -492,7 +494,12 @@ class Texttable:
         - precision will be taken from `n` kw-argument.
         """
         n = kw.get('n')
-        return '%.*f' % (n, cls._to_float(x))
+        f = cls._to_float(x)
+        if isinstance(x, (Integral, Decimal)) and f - f == 0:
+            # a float can't hold all the digits of a large integer or Decimal
+            x = x if isinstance(x, Decimal) else Decimal(int(x))
+            return '{0:.{1}f}'.format(x, n)
+        return '%.*f' % (n, f)
 
     @classmethod
     def _fmt_exp(cls, x, **kw):
