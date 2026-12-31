@@ -474,6 +474,23 @@ def test_float_dtype_huge_integers(dtype, value):
     table.add_row([value])
     assert table.draw() == str(value)
 
+@pytest.mark.parametrize('value, expected', [
+    ('2023_01', '2023_01'),
+    (b'2023_01', '2023_01'),
+    ('1_0.5', '1_0.5'),
+    ('12e4567', '12e4567'),
+    ('Infinity', 'Infinity'),
+    ('-INF', '-INF'),
+    ('12', '12'),
+    ('12.5', '12.500'),
+    ('1e3', '1000'),
+    ('123456789', '1.235e+08'),
+    (float('inf'), 'inf'),
+])
+def test_auto_dtype_keeps_text(value, expected):
+    table = Texttable(max_width=0).set_deco(0).add_row([value])
+    assert table.draw() == expected
+
 @pytest.mark.parametrize('draw_first', [True, False])
 def test_reset_then_more_columns(draw_first):
     table = Texttable().add_rows([["a", "b"], [1, 2]])
